@@ -11,6 +11,10 @@ const CLAUSES: string[] = [
   "and left only the commit message saying sorry.",
 ];
 
+// The single-space separator between clauses, named so the join
+// rule is explicit and changeable in one place.
+const JOIN_SEPARATOR = " ";
+
 function trimClauses(clauses: string[]): string[] {
   return clauses.map((clause) => clause.trim());
 }
@@ -20,7 +24,7 @@ function dropEmpty(clauses: string[]): string[] {
 }
 
 function joinWithSpaces(clauses: string[]): string {
-  return clauses.join(" ");
+  return clauses.join(JOIN_SEPARATOR);
 }
 
 function ensureTerminalPunctuation(line: string): string {
