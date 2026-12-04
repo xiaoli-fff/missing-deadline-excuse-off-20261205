@@ -1,38 +1,36 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// The joke is assembled by a small builder: each clause is an object
-// tagged with the role it plays, and the builder folds the ordered
-// clauses into one line with a reducer, so the line is built by
-// accumulation rather than by naming each clause in a template.
-type ClauseRole = "opener" | "twist" | "payoff";
+// The line is assembled from a plain array of clause strings passed
+// through a small pipeline of named transform functions: trim each
+// clause, drop any empty ones, join them with a single space, then
+// guarantee the line ends with a full stop. No builder class, no
+// per-clause roles — the shape is just data plus a function pipeline.
+const CLAUSES: string[] = [
+  "Gary from QA approved my pull request at 4:58,",
+  "then the merge conflict ate the whole feature",
+  "and left only the commit message saying sorry.",
+];
 
-interface Clause {
-  role: ClauseRole;
-  text: string;
+function trimClauses(clauses: string[]): string[] {
+  return clauses.map((clause) => clause.trim());
 }
 
-class EntryBuilder {
-  private clauses: Clause[] = [];
+function dropEmpty(clauses: string[]): string[] {
+  return clauses.filter((clause) => clause.length > 0);
+}
 
-  add(role: ClauseRole, text: string): this {
-    this.clauses.push({ role, text });
-    return this;
-  }
+function joinWithSpaces(clauses: string[]): string {
+  return clauses.join(" ");
+}
 
-  build(): string {
-    return this.clauses.reduce(
-      (line, clause) => (line === "" ? clause.text : `${line} ${clause.text}`),
-      "",
-    );
-  }
+function ensureTerminalPunctuation(line: string): string {
+  return line.endsWith(".") ? line : `${line}.`;
 }
 
 function entryLine(): string {
-  return new EntryBuilder()
-    .add("opener", "Gary from QA approved my pull request at 4:58,")
-    .add("twist", "then the merge conflict ate the whole feature")
-    .add("payoff", "and left only the commit message saying sorry.")
-    .build();
+  return ensureTerminalPunctuation(
+    joinWithSpaces(dropEmpty(trimClauses(CLAUSES))),
+  );
 }
 
 mkdirSync("/output", { recursive: true });
